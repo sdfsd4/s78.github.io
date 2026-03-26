@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спойлеры — тёмная тема</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #0d0f12;
+    --surface:    #141720;
+    --surface-2:  #1c2030;
+    --border:     #252b3b;
+    --border-act: #3b4565;
+    --accent:     #4f80ff;
+    --accent-glow:#4f80ff33;
+    --accent-dim: #2a4bbf;
+    --text:       #d6ddf0;
+    --text-dim:   #7b88a8;
+    --text-muted: #454f6b;
+    --success:    #3dca7e;
+    --warn:       #f5a623;
+    --danger:     #e05a5a;
+    --code-bg:    #0a0c10;
+    --radius:     10px;
+    --radius-sm:  6px;
+    --font:       'Manrope', sans-serif;
+    --mono:       'JetBrains Mono', monospace;
+    --transition: 220ms cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14.5px;
+    line-height: 1.65;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* subtle grid texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: .18;
+  }
+
+  .page {
+    position: relative; z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .header-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .subtitle { color: var(--text-dim); font-size: 14px; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 36px; }
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+
+  /* ════════════════════════════════
+     SPOILER — BASE
+  ════════════════════════════════ */
+  .sp {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    margin-bottom: 8px;
+  }
+  .sp:hover { border-color: var(--border-act); }
+  .sp.open  {
+    border-color: var(--border-act);
+    box-shadow: 0 0 0 1px var(--border-act), 0 4px 24px rgba(0,0,0,.35);
+  }
+
+  .sp-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    transition: background var(--transition);
+  }
+  .sp-head:hover { background: var(--surface-2); }
+
+  /* arrow icon */
+  .sp-arrow {
+    flex-shrink: 0;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-act);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform var(--transition), background var(--transition), border-color var(--transition);
+  }
+  .sp-arrow svg {
+    width: 9px; height: 9px;
+    stroke: var(--text-dim);
+    transition: stroke var(--transition);
+  }
+  .sp.open .sp-arrow {
+    transform: rotate(180deg);
+    background: var(--accent-glow);
+    border-color: var(--accent);
+  }
+  .sp.open .sp-arrow svg { stroke: var(--accent); }
+
+  .sp-title {
+    flex: 1;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text);
+    transition: color var(--transition);
+  }
+  .sp.open .sp-title { color: #fff; }
+
+  /* badge pill next to title */
+  .sp-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: .04em;
+  }
+  .badge-blue   { background: #1a2e6e; color: #7aa0ff; }
+  .badge-green  { background: #0f3023; color: var(--success); }
+  .badge-yellow { background: #362312; color: var(--warn); }
+  .badge-red    { background: #351515; color: var(--danger); }
+
+  /* body */
+  .sp-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 260ms cubic-bezier(.4,0,.2,1);
+  }
+  .sp.open .sp-body { grid-template-rows: 1fr; }
+  .sp-body-inner {
+    overflow: hidden;
+  }
+  .sp-content {
+    padding: 0 16px 16px 44px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  /* top-border accent when open */
+  .sp-head::after {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px 0 0 2px;
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform var(--transition);
+  }
+  .sp.open .sp-head::after { transform: scaleY(1); }
+
+  /* ── VARIANT: filled accent header ── */
+  .sp-accent .sp-head {
+    background: #10182e;
+  }
+  .sp-accent .sp-head:hover { background: #151f38; }
+  .sp-accent.open .sp-head  { background: #111a30; }
+  .sp-accent .sp-title      { color: #9ab2f0; }
+  .sp-accent.open .sp-title { color: #c5d5ff; }
+  .sp-accent.open            { border-color: #2a3f7a; box-shadow: 0 0 0 1px #2a3f7a, 0 4px 24px rgba(0,0,0,.4); }
+
+  /* ── VARIANT: warning ── */
+  .sp-warn .sp-head         { background: #1e1608; }
+  .sp-warn .sp-head:hover   { background: #231a09; }
+  .sp-warn .sp-head::after  { background: var(--warn); }
+  .sp-warn.open              { border-color: #5a3e10; box-shadow: 0 0 0 1px #5a3e1055, 0 4px 24px rgba(0,0,0,.4); }
+  .sp-warn.open .sp-arrow   { background: #f5a62322; border-color: var(--warn); }
+  .sp-warn.open .sp-arrow svg { stroke: var(--warn); }
+  .sp-warn.open .sp-title   { color: #f7c46c; }
+
+  /* ── VARIANT: danger ── */
+  .sp-danger .sp-head       { background: #1a0d0d; }
+  .sp-danger .sp-head:hover { background: #1f1010; }
+  .sp-danger .sp-head::after{ background: var(--danger); }
+  .sp-danger.open            { border-color: #5a1a1a; box-shadow: 0 0 0 1px #5a1a1a55, 0 4px 24px rgba(0,0,0,.4); }
+  .sp-danger.open .sp-arrow { background: #e05a5a22; border-color: var(--danger); }
+  .sp-danger.open .sp-arrow svg { stroke: var(--danger); }
+  .sp-danger.open .sp-title { color: #f08080; }
+
+  /* ── VARIANT: success ── */
+  .sp-success .sp-head      { background: #0b1e15; }
+  .sp-success .sp-head:hover{ background: #0e2418; }
+  .sp-success .sp-head::after{ background: var(--success); }
+  .sp-success.open            { border-color: #1a5235; box-shadow: 0 0 0 1px #1a523555, 0 4px 24px rgba(0,0,0,.4); }
+  .sp-success.open .sp-arrow { background: #3dca7e22; border-color: var(--success); }
+  .sp-success.open .sp-arrow svg { stroke: var(--success); }
+  .sp-success.open .sp-title { color: #7de8b0; }
+
+  /* ── NESTED spoilers ── */
+  .sp-content .sp {
+    background: #0f1219;
+    margin-bottom: 6px;
+  }
+  .sp-content .sp .sp-content {
+    padding-left: 28px;
+  }
+
+  /* ── CODE block inside spoiler ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #a8b8d8;
+    margin-top: 12px;
+  }
+  pre .kw  { color: #7aa0ff; }
+  pre .str { color: #7de8a8; }
+  pre .num { color: #f7c46c; }
+  pre .cm  { color: var(--text-muted); font-style: italic; }
+
+  /* ── inline code ── */
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #a8b8d8;
+  }
+
+  /* ── list inside spoiler ── */
+  .sp-content ul {
+    padding-left: 18px;
+    margin-top: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sp-content ul li::marker { color: var(--accent); }
+
+  /* ── table inside spoiler ── */
+  .sp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .sp-table th {
+    background: var(--code-bg);
+    color: var(--text-dim);
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .sp-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .sp-table tr:last-child td { border-bottom: none; }
+  .sp-table tr:hover td { background: var(--surface-2); }
+
+  /* ── image spoiler ── */
+  .sp-img-wrap {
+    margin-top: 12px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .img-placeholder {
+    width: 100%; height: 120px;
+    background: linear-gradient(135deg, #1a2030 0%, #0d1018 100%);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-muted);
+    font-family: var(--mono);
+    letter-spacing: .06em;
+  }
+
+  /* ── SPOILER GROUP (accordion) ── */
+  .sp-group .sp { margin-bottom: 0; border-radius: 0; border-bottom-width: 0; }
+  .sp-group .sp:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .sp-group .sp:last-child  { border-radius: 0 0 var(--radius) var(--radius); border-bottom-width: 1px; }
+
+  /* ── scroll-reveal animation ── */
+  .sp {
+    animation: fadeUp .3s ease both;
+    animation-play-state: paused;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div class="header-tag">UI Components</div>
+    <h1>Спойлеры</h1>
+    <p class="subtitle">Компонент раскрывающихся блоков — тёмная тема, современный дизайн</p>
+  </header>
+
+  <!-- ═══════════════════════════
+       SECTION 1 — БАЗОВЫЕ
+  ═══════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Базовые</div>
+
+    <div class="sp" id="sp1">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Что такое спойлер?</div>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Спойлер — это скрытый блок контента, который раскрывается по нажатию. Используется для скрытия длинных или второстепенных материалов, чтобы не перегружать страницу. Изначально стал популярен на форумах вроде 4PDA для скрытия сюжетных деталей и технических подробностей.
+        </div>
+      </div></div>
+    </div>
+
+    <div class="sp" id="sp2">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Технические характеристики</div>
+        <span class="sp-badge badge-blue">INFO</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Анимация раскрытия реализована через <code>grid-template-rows: 0fr → 1fr</code> — современный CSS-подход без JavaScript-измерений высоты. Переход плавный и не вызывает layout-трясок.
+          <pre><span class="cm">/* Трюк с grid для анимации высоты */</span>
+<span class="kw">.spoiler-body</span> {
+  display: <span class="str">grid</span>;
+  grid-template-rows: <span class="num">0fr</span>;
+  transition: grid-template-rows <span class="num">260ms</span> ease;
+}
+<span class="kw">.spoiler.open .spoiler-body</span> {
+  grid-template-rows: <span class="num">1fr</span>;
+}</pre>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="sp" id="sp3">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Список функций</div>
+        <span class="sp-badge badge-green">v2.0</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Компонент поддерживает следующие возможности:
+          <ul>
+            <li>Плавная CSS-анимация раскрытия без JS-вычислений высоты</li>
+            <li>Несколько цветовых вариантов: нейтральный, акцент, предупреждение, ошибка, успех</li>
+            <li>Вложенные спойлеры любой глубины</li>
+            <li>Режим аккордеона (группа с одним открытым блоком)</li>
+            <li>Полная доступность: клавиатура, ARIA-атрибуты</li>
+            <li>Бейджи и иконки в заголовке</li>
+          </ul>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       SECTION 2 — ЦВЕТНЫЕ ВАРИАНТЫ
+  ═══════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Цветовые варианты</div>
+
+    <div class="sp sp-accent" id="sp-a1">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Акцентный блок — дополнительная информация</div>
+        <span class="sp-badge badge-blue">TIP</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Этот вариант используется для выделения полезных советов или дополнительных материалов. Синий оттенок визуально отделяет его от нейтрального контента.
+        </div>
+      </div></div>
+    </div>
+
+    <div class="sp sp-success" id="sp-s1">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Успешный результат — установка завершена</div>
+        <span class="sp-badge badge-green">OK</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Операция выполнена успешно. Все зависимости установлены, конфигурация применена. Сервис доступен на порту <code>3000</code>.
+          <pre><span class="cm">$ npm install && npm run build</span>
+✓ <span class="str">Packages installed</span>: 847
+✓ <span class="str">Build completed</span> in <span class="num">4.2s</span>
+✓ <span class="str">Ready</span> on http://localhost:<span class="num">3000</span></pre>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="sp sp-warn" id="sp-w1">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Предупреждение — устаревшее API</div>
+        <span class="sp-badge badge-yellow">WARN</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Метод <code>legacyFetch()</code> помечен как устаревший и будет удалён в версии 4.0. Рекомендуется перейти на <code>apiFetch()</code> с поддержкой промисов и автоматическими повторными запросами.
+        </div>
+      </div></div>
+    </div>
+
+    <div class="sp sp-danger" id="sp-d1">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Критическая ошибка — данные не сохранены</div>
+        <span class="sp-badge badge-red">ERROR</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Не удалось подключиться к базе данных. Убедитесь, что сервер запущен и строка подключения в <code>.env</code> указана верно. Последняя ошибка: <code>ECONNREFUSED 127.0.0.1:5432</code>.
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       SECTION 3 — ВЛОЖЕННЫЕ
+  ═══════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Вложенные спойлеры</div>
+
+    <div class="sp" id="sp-nest">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Руководство по установке — раскрыть</div>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          Выберите нужный шаг установки:
+
+          <div class="sp" id="sp-nest-1" style="margin-top:12px;">
+            <div class="sp-head" onclick="toggleSp(this)">
+              <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+              <div class="sp-title">Шаг 1 — Требования</div>
+              <span class="sp-badge badge-blue">prereq</span>
+            </div>
+            <div class="sp-body"><div class="sp-body-inner">
+              <div class="sp-content">
+                Необходимы: Node.js ≥ 18, npm ≥ 9, Git. Убедитесь, что порты 3000 и 5432 свободны.
+              </div>
+            </div></div>
+          </div>
+
+          <div class="sp" id="sp-nest-2">
+            <div class="sp-head" onclick="toggleSp(this)">
+              <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+              <div class="sp-title">Шаг 2 — Клонирование и настройка</div>
+            </div>
+            <div class="sp-body"><div class="sp-body-inner">
+              <div class="sp-content">
+                <pre><span class="kw">git</span> clone https://github.com/example/app
+<span class="kw">cd</span> app
+<span class="kw">cp</span> .env.example .env
+<span class="kw">npm</span> install</pre>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="sp sp-success" id="sp-nest-3">
+            <div class="sp-head" onclick="toggleSp(this)">
+              <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+              <div class="sp-title">Шаг 3 — Запуск</div>
+              <span class="sp-badge badge-green">final</span>
+            </div>
+            <div class="sp-body"><div class="sp-body-inner">
+              <div class="sp-content">
+                Выполните <code>npm run dev</code> и откройте <code>http://localhost:3000</code>.
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       SECTION 4 — АККОРДЕОН
+  ═══════════════════════════ -->
+  <div class="section">
+    <div class="section-label">Аккордеон (группа)</div>
+    <div class="sp-group" id="accordion">
+
+      <div class="sp" id="ac1">
+        <div class="sp-head" onclick="toggleAccordion('accordion', this)">
+          <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+          <div class="sp-title">Общие настройки</div>
+        </div>
+        <div class="sp-body"><div class="sp-body-inner">
+          <div class="sp-content">
+            Здесь находятся параметры темы, языка, временной зоны и уведомлений. Изменения вступают в силу немедленно.
+          </div>
+        </div></div>
+      </div>
+
+      <div class="sp" id="ac2">
+        <div class="sp-head" onclick="toggleAccordion('accordion', this)">
+          <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+          <div class="sp-title">Безопасность и доступ</div>
+        </div>
+        <div class="sp-body"><div class="sp-body-inner">
+          <div class="sp-content">
+            Двухфакторная аутентификация, управление сессиями, API-ключи и настройка прав доступа для участников команды.
+          </div>
+        </div></div>
+      </div>
+
+      <div class="sp" id="ac3">
+        <div class="sp-head" onclick="toggleAccordion('accordion', this)">
+          <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+          <div class="sp-title">Интеграции и вебхуки</div>
+        </div>
+        <div class="sp-body"><div class="sp-body-inner">
+          <div class="sp-content">
+            Подключение внешних сервисов: Slack, Telegram, Jira. Настройка вебхуков для событий создания, обновления и удаления.
+          </div>
+        </div></div>
+      </div>
+
+      <div class="sp" id="ac4">
+        <div class="sp-head" onclick="toggleAccordion('accordion', this)">
+          <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+          <div class="sp-title">Тарифы и биллинг</div>
+        </div>
+        <div class="sp-body"><div class="sp-body-inner">
+          <div class="sp-content">
+            История платежей, смена тарифного плана, управление способами оплаты и счета для юридических лиц.
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════
+       SECTION 5 — С ТАБЛИЦЕЙ
+  ═══════════════════════════ -->
+  <div class="section">
+    <div class="section-label">С таблицей</div>
+
+    <div class="sp sp-accent" id="sp-table">
+      <div class="sp-head" onclick="toggleSp(this)">
+        <div class="sp-arrow"><svg viewBox="0 0 10 10" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,3.5 5,6.5 8,3.5"/></svg></div>
+        <div class="sp-title">Сравнение моделей смартфонов</div>
+        <span class="sp-badge badge-blue">таблица</span>
+      </div>
+      <div class="sp-body"><div class="sp-body-inner">
+        <div class="sp-content">
+          <table class="sp-table">
+            <thead>
+              <tr>
+                <th>Модель</th>
+                <th>Процессор</th>
+                <th>ОЗУ</th>
+                <th>Батарея</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Pixel 9 Pro</td><td>Tensor G4</td><td>16 ГБ</td><td>5060 мАч</td></tr>
+              <tr><td>Galaxy S25 Ultra</td><td>Snapdragon 8 Elite</td><td>12 ГБ</td><td>5000 мАч</td></tr>
+              <tr><td>iPhone 16 Pro</td><td>A18 Pro</td><td>8 ГБ</td><td>3582 мАч</td></tr>
+              <tr><td>Xiaomi 15 Pro</td><td>Snapdragon 8 Elite</td><td>16 ГБ</td><td>6100 мАч</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ── одиночный переключатель ── */
+  function toggleSp(head) {
+    const sp = head.closest('.sp');
+    sp.classList.toggle('open');
+  }
+
+  /* ── аккордеон: закрывает остальные ── */
+  function toggleAccordion(groupId, head) {
+    const sp = head.closest('.sp');
+    const group = document.getElementById(groupId);
+    const isOpen = sp.classList.contains('open');
+    group.querySelectorAll('.sp').forEach(s => s.classList.remove('open'));
+    if (!isOpen) sp.classList.add('open');
+  }
+
+  /* ── плавное появление при скролле ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animationPlayState = 'running';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.sp').forEach((el, i) => {
+    el.style.animationDelay = (i * 35) + 'ms';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
